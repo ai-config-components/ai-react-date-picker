@@ -1,0 +1,55 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Renovate opens a pull request for each dependency update, and CI checks it before it is merged.",
+    "Security alerts come from GitHub (Dependabot alerts); Dependabot security updates are on in the repository settings.",
+    ":pinAllExceptPeerDependencies keeps exact versions everywhere, so builds are reproducible and every upgrade is a reviewed change, except peerDependencies, which stay ranges so customers are not forced onto one React version, and NuGet (see its rule). ignorePaths is set because config:recommended skips folders named tests, where our .NET tests live."
+  ],
+  "extends": ["config:recommended", ":pinAllExceptPeerDependencies"],
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Dependency updates"
+  },
+  "dependencyDashboardApproval": false,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes open a pull request at once, without waiting on the dashboard.",
+    "dependencyDashboardApproval": false
+  },
+  "enabledManagers": ["npm", "nuget", "github-actions", "dockerfile"],
+  "ignorePaths": ["**/node_modules/**", "**/bin/**", "**/obj/**"],
+  "packageRules": [
+    {
+      "description": "react-datepicker: each upgrade is checked against our prop inventory, so no upgrade silently changes which props we control.",
+      "matchPackageNames": ["react-datepicker"],
+      "prBodyNotes": ["Follow the react-datepicker upgrade steps in CONTRIBUTING.md: check the prop inventory (`datepicker-props.ts`) before merging."]
+    },
+    {
+      "description": "Runtime dependencies of the published npm package keep their ^ ranges, so customers on a newer minor version do not bundle a second copy; Renovate updates the lock file within the range, and replaces the range only for a new major version. react-datepicker stays pinned, because each upgrade is checked against our prop inventory.",
+      "matchFileNames": ["packages/ai-react-date-picker/package.json"],
+      "matchDepTypes": ["dependencies"],
+      "matchPackageNames": ["!react-datepicker"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "description": "NuGet versions stay minimums, and Renovate raises them (bump) instead of pinning. Two of our projects are published packages, and exact versions there would force customers onto exactly our dependency versions. A bare NuGet version is already reproducible, because NuGet restores the lowest version that satisfies it. Pinning also ignores allowedVersions: Renovate pins a bare version to the newest release above it.",
+      "matchManagers": ["nuget"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": ".NET 10 runtime, SDK (global.json), EF Core 10 and its providers and dotnet-ef tool, and base images move together. They stay on 10.x (a pattern, because NuGet, Docker tags and the SDK each read version ranges differently) because each major version of these packages targets only its own runtime, so an 11.x package cannot build on net10.0; moving to .NET 11 is a deliberate upgrade of the target framework, not a dependency bump.",
+      "matchPackageNames": ["dotnet-sdk", "Microsoft.AspNetCore.**", "Microsoft.Bcl.**", "Microsoft.EntityFrameworkCore.**", "Npgsql.EntityFrameworkCore.**", "dotnet-ef", "mcr.microsoft.com/dotnet/**"],
+      "groupName": ".NET",
+      "allowedVersions": "/^10\\./"
+    },
+    {
+      "description": "Node (setup-node in the workflows) and @types/node stay on Node 24 together. @types/node describes one Node major version, so if only the workflows moved on, TypeScript would check against an older API than CI runs. Moving to a new Node major version is a deliberate upgrade, not a dependency bump; raise this limit for both at once when it happens.",
+      "matchPackageNames": ["node", "@types/node"],
+      "allowedVersions": "<25"
+    },
+    {
+      "description": "All GitHub Actions (pinned to commit SHAs) in one entry.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

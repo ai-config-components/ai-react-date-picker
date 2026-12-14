@@ -1,0 +1,27 @@
+.getting-started-page {
+  max-width: 48rem;
+  padding: 1.5rem 2rem;
+}
+
+/* Section headings here are reading headings, not the small panel labels of other views. */
+.getting-started-page.demo-card h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.125rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+.getting-started-page section:first-child h2 {
+  margin-top: 0;
+}
+
+.getting-started-page p {
+  margin: 0 0 0.75rem;
+}
+
+.getting-started-page > p:last-child {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}

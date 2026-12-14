@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>AiReactDatePicker.Server.EntityFrameworkCore</RootNamespace>
+    <Description>Optional Entity Framework Core storage for AiReactDatePicker.Server: tables for each component's saved config and its version history, with load and save endpoints behind the Authorize hook. Bring your own database provider.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Optional second NuGet package, so customers who keep configs in their own storage take no EF Core dependency. Named after the component; the folder, assembly and root namespace share its name. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>AiReactDatePicker.Server.EntityFrameworkCore</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Jaswinder Singh</Authors>
+    <Copyright>Copyright (c) 2026 Jaswinder Singh</Copyright>
+    <PackageTags>aspnetcore;react;datepicker;react-datepicker;ai;entityframeworkcore;configuration;storage</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ai-config-components/ai-react-date-picker</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://ai-config-components.github.io/ai-react-date-picker/</PackageProjectUrl>
+    <!-- Checks the package when it is packed; once a version is on nuget.org, PackageValidationBaselineVersion also fails a pack that breaks that version's public API. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Relational only: the customer adds their own provider (SQL Server, PostgreSQL, SQLite...). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AiReactDatePicker.Server\AiReactDatePicker.Server.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AiReactDatePicker.Server.EntityFrameworkCore.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/SampleHost/SampleHost.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AiReactDatePicker.Server.Container/AiReactDatePicker.Server.Container.csproj" />
+    <Project Path="src/AiReactDatePicker.Server.EntityFrameworkCore/AiReactDatePicker.Server.EntityFrameworkCore.csproj" />
+    <Project Path="src/AiReactDatePicker.Server/AiReactDatePicker.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiReactDatePicker.Server.Container.Tests/AiReactDatePicker.Server.Container.Tests.csproj" />
+    <Project Path="tests/AiReactDatePicker.Server.EntityFrameworkCore.Tests/AiReactDatePicker.Server.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="tests/AiReactDatePicker.Server.Tests/AiReactDatePicker.Server.Tests.csproj" />
+  </Folder>
+</Solution>

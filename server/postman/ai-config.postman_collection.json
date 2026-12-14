@@ -1,0 +1,270 @@
+{
+  "info": {
+    "name": "AI component config (sample host)",
+    "description": "Live checks of POST /api/ai-config and the storage endpoints on the sample host (server/samples/SampleHost). The 'Checks' folder needs no API key; the 'Live model' folder calls the LLM and needs the key in user secrets; the 'Storage' folder needs the opt-in storage (ConnectionStrings:ComponentConfigs set and the tables created with dotnet ef, see AiReactDatePicker.Server.EntityFrameworkCore's README). Run with: postman collection run server/postman/ai-config.postman_collection.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:5180" }, { "key": "componentId", "value": "booking-date" }],
+  "item": [
+    {
+      "name": "Checks",
+      "item": [
+        {
+          "name": "Empty request is 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai-config",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"componentType\": \"datepicker\", \"request\": \"\", \"currentConfig\": {} }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400 problem details', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().detail).to.eql('Type what you would like to change.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown component type is 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai-config",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"componentType\": \"carousel\", \"request\": \"show three slides\", \"currentConfig\": {} }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }
+            }
+          ]
+        },
+        {
+          "name": "Invalid current config is 400 with errors",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai-config",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"componentType\": \"datepicker\", \"request\": \"block weekends\", \"currentConfig\": { \"monthsShown\": 9 } }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400 listing monthsShown', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().errors[0].path).to.eql('monthsShown');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Live model",
+      "item": [
+        {
+          "name": "Block weekends",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai-config",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"componentType\": \"datepicker\", \"request\": \"block weekends\", \"currentConfig\": { \"monthsShown\": 2, \"locale\": \"en-GB\" } }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 with the change and the other settings kept', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.config.blockedWeekdays).to.have.members(['saturday', 'sunday']);",
+                  "  pm.expect(body.config.monthsShown).to.eql(2);",
+                  "  pm.expect(body.config.locale).to.eql('en-GB');",
+                  "  pm.expect(body.summary).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Not supported",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ai-config",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"componentType\": \"datepicker\", \"request\": \"show the price of each night under the date\", \"currentConfig\": {} }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 not supported', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().notSupported).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Storage (opt-in: set ConnectionStrings:ComponentConfigs and run dotnet ef database update)",
+      "item": [
+        {
+          "name": "A new component loads as empty",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('componentId', 'postman-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 with nothing saved', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.eql({ config: null, versions: [], revision: 0 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ai-config/storage/datepicker/{{componentId}}"
+          }
+        },
+        {
+          "name": "First save returns revision 1",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ai-config/storage/datepicker/{{componentId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"config\": { \"version\": 1, \"monthsShown\": 2 }, \"newVersions\": [ { \"savedAt\": \"2026-12-11T09:00:00.000Z\", \"summary\": \"Starting settings\", \"config\": { \"version\": 1 } }, { \"savedAt\": \"2026-12-11T09:05:00.000Z\", \"summary\": \"Two months are shown.\", \"config\": { \"version\": 1, \"monthsShown\": 2 } } ], \"revision\": 0 }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 with revision 1', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().revision).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The save loads back with its versions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 with the config and two versions', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.config.monthsShown).to.eql(2);",
+                  "  pm.expect(body.versions.map(v => v.summary)).to.eql(['Starting settings', 'Two months are shown.']);",
+                  "  pm.expect(body.revision).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ai-config/storage/datepicker/{{componentId}}"
+          }
+        },
+        {
+          "name": "A save from a stale revision is 409",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ai-config/storage/datepicker/{{componentId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"config\": { \"version\": 1, \"monthsShown\": 3 }, \"revision\": 0 }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "An invalid config is 400 with errors",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ai-config/storage/datepicker/{{componentId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"config\": { \"version\": 1, \"monthsShown\": 9 }, \"revision\": 1 }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400 listing config.monthsShown', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().errors[0].path).to.eql('config.monthsShown');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

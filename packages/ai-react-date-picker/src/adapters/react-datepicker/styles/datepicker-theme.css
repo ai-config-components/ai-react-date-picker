@@ -1,0 +1,57 @@
+/* Theme overrides for react-datepicker, driven by CSS custom properties that
+   map-config.ts sets on .ardp-theme. Each var() falls back to the library's
+   own default, so an empty theme looks like stock react-datepicker. */
+
+.ardp-theme .react-datepicker {
+  background-color: var(--ardp-background, #fff);
+  color: var(--ardp-text, #000);
+  border-radius: var(--ardp-radius, 0.3rem);
+}
+
+.ardp-theme .react-datepicker__header {
+  background-color: var(--ardp-background, #f0f0f0);
+  border-top-left-radius: var(--ardp-radius, 0.3rem);
+}
+
+.ardp-theme .react-datepicker__header:not(.react-datepicker__header--has-time-select) {
+  border-top-right-radius: var(--ardp-radius, 0.3rem);
+}
+
+.ardp-theme .react-datepicker__current-month,
+.ardp-theme .react-datepicker__day-name,
+.ardp-theme .react-datepicker__day {
+  color: var(--ardp-text, #000);
+}
+
+.ardp-theme .react-datepicker__day--selected,
+.ardp-theme .react-datepicker__day--in-range,
+.ardp-theme .react-datepicker__day--keyboard-selected {
+  background-color: var(--ardp-accent, #216ba5);
+  color: #fff;
+}
+
+.ardp-theme .react-datepicker__day--in-selecting-range:not(.react-datepicker__day--in-range) {
+  background-color: color-mix(in srgb, var(--ardp-accent, #216ba5) 50%, transparent);
+  color: #fff;
+}
+
+.ardp-theme .react-datepicker__day--disabled,
+.ardp-theme .react-datepicker__day--excluded {
+  color: #ccc;
+}
+
+.ardp-theme .react-datepicker__day--selected:not([aria-disabled='true']):hover,
+.ardp-theme .react-datepicker__day--in-range:not([aria-disabled='true']):hover,
+.ardp-theme .react-datepicker__day--keyboard-selected:not([aria-disabled='true']):hover {
+  background-color: color-mix(in srgb, var(--ardp-accent, #216ba5) 80%, #000);
+}
+
+.ardp-theme .react-datepicker__close-icon::after {
+  background-color: var(--ardp-accent, #216ba5);
+}
+
+.ardp-theme .react-datepicker__day--highlighted {
+  background-color: color-mix(in srgb, var(--ardp-accent, #3dcc4a) 20%, transparent);
+  color: var(--ardp-text, #000);
+  font-weight: 600;
+}

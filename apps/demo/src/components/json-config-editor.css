@@ -1,0 +1,76 @@
+.json-config-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+}
+
+/* Styled like the other panels' titles. */
+.json-config-editor label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.json-config-editor textarea {
+  flex: 1;
+  min-height: 24rem;
+  padding: 0.75rem 0.875rem;
+  font: 13px/1.6 var(--mono);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.json-config-editor textarea:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+  outline: 2px solid rgb(9 105 218 / 25%);
+  outline-offset: 0;
+}
+
+.json-config-editor textarea[aria-invalid='true'] {
+  border-color: var(--error);
+  outline-color: rgb(207 34 46 / 25%);
+}
+
+.json-config-editor__messages p,
+.json-config-editor__error ul,
+.json-config-editor__messages ul {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.json-config-editor__error,
+.json-config-editor__warnings {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid;
+  border-radius: 0.5rem;
+}
+
+.json-config-editor__error {
+  color: var(--error);
+  background: #ffebe9;
+  border-color: #ffcecb;
+}
+
+.json-config-editor__error p {
+  font-weight: 600;
+}
+
+.json-config-editor__warnings {
+  padding-left: 2rem;
+  color: var(--warning);
+  background: #fff8c5;
+  border-color: #eac54f;
+}
+
+.json-config-editor__error ul {
+  margin-top: 0.25rem;
+  padding-left: 1.25rem;
+}

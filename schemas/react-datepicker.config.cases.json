@@ -1,0 +1,263 @@
+{
+  "$comment": "Shared validation cases for react-datepicker.config.schema.json plus the adapter's error and warning rules. The web tests (Vitest) and the .NET tests both load this file and must reach the same verdict, the same error paths and the same warning paths. Paths look like \"theme.accentColor\" or \"excludeDates[1]\"; \"\" is the whole config. Warnings (a setting that is allowed but has no effect, such as a listed date outside the range) are not errors, so those configs are valid; \"warningPaths\" lists where they are, and both validators must report the same warning paths (none when it is missing). A config without \"version\" is version 1; a config from a newer version is reported on \"version\" alone, because its other settings may mean something else. A case with \"today\" (YYYY-MM-DD) is checked on that date, because bounds in days from today are worked out from it; both test suites fake the clock to that date.",
+  "cases": [
+    { "name": "empty config", "config": {}, "valid": true },
+    {
+      "name": "every setting",
+      "config": {
+        "version": 1,
+        "selectsRange": true,
+        "allowSameDay": true,
+        "swapRange": true,
+        "selectsDisabledDaysInRange": true,
+        "minDate": "2027-01-01",
+        "maxDate": "2027-12-31",
+        "openToDate": "2027-06-01",
+        "includeDates": ["2027-06-01", "2027-06-02", "2027-07-20"],
+        "excludeDates": ["2027-12-25"],
+        "excludeDateIntervals": [{ "start": "2027-07-03", "end": "2027-07-18" }],
+        "includeDateIntervals": [{ "start": "2027-06-01", "end": "2027-08-31" }],
+        "highlightDates": ["2027-06-01"],
+        "holidays": [{ "date": "2027-06-14", "name": "King's Birthday" }],
+        "blockedWeekdays": ["saturday", "sunday"],
+        "monthsShown": 2,
+        "showPreviousMonths": true,
+        "monthHeaderPosition": "middle",
+        "calendarStartDay": "monday",
+        "locale": "en-GB",
+        "inline": false,
+        "fixedHeight": true,
+        "peekNextMonth": true,
+        "showWeekNumbers": true,
+        "weekLabel": "Wk",
+        "useWeekdaysShort": true,
+        "dateFormat": "dd/MM/yyyy",
+        "dateFormatCalendar": "LLL yyyy",
+        "showMonthDropdown": true,
+        "showYearDropdown": true,
+        "showMonthYearDropdown": true,
+        "useShortMonthInDropdown": true,
+        "yearDropdownItemNumber": 10,
+        "scrollableYearDropdown": true,
+        "scrollableMonthYearDropdown": true,
+        "forceShowMonthNavigation": true,
+        "showDisabledMonthNavigation": true,
+        "todayButton": "Today",
+        "isClearable": true,
+        "placeholderText": "Choose a date",
+        "showIcon": true,
+        "toggleCalendarOnIconClick": true,
+        "showPopperArrow": false,
+        "popperPlacement": "bottom-start",
+        "withPortal": true,
+        "rangeSeparator": " to ",
+        "shouldCloseOnSelect": false,
+        "closeOnScroll": true,
+        "startOpen": true,
+        "preventOpenOnFocus": true,
+        "strictParsing": true,
+        "enableTabLoop": false,
+        "clearButtonTitle": "Clear date",
+        "previousMonthButtonLabel": "Previous month",
+        "nextMonthButtonLabel": "Next month",
+        "previousYearButtonLabel": "Previous year",
+        "nextYearButtonLabel": "Next year",
+        "previousMonthAriaLabel": "Go to the previous month",
+        "nextMonthAriaLabel": "Go to the next month",
+        "previousYearAriaLabel": "Go to the previous year",
+        "nextYearAriaLabel": "Go to the next year",
+        "ariaLabelClose": "Clear the date",
+        "chooseDayAriaLabelPrefix": "Choose",
+        "disabledDayAriaLabelPrefix": "Not available",
+        "weekAriaLabelPrefix": "week",
+        "monthAriaLabelPrefix": "month",
+        "theme": { "accentColor": "#0969da", "backgroundColor": "#ffffff", "textColor": "#1f2328", "borderRadius": 8 }
+      },
+      "valid": true
+    },
+    { "name": "minDate equal to maxDate", "config": { "minDate": "2027-03-01", "maxDate": "2027-03-01" }, "valid": true },
+    { "name": "version 1", "config": { "version": 1, "minDate": "2027-01-01" }, "valid": true },
+    { "name": "leap day", "config": { "minDate": "2028-02-29" }, "valid": true },
+    { "name": "short hex colour", "config": { "theme": { "accentColor": "#09f" } }, "valid": true },
+    {
+      "name": "listed dates outside the range are only a warning",
+      "config": { "minDate": "2027-01-01", "maxDate": "2027-01-31", "excludeDates": ["2027-02-14"], "highlightDates": ["2026-12-31"] },
+      "valid": true,
+      "warningPaths": ["excludeDates[0]", "highlightDates[0]"]
+    },
+    { "name": "a holiday period as an interval", "config": { "excludeDateIntervals": [{ "start": "2027-07-03", "end": "2027-07-18" }] }, "valid": true },
+    { "name": "an interval of one day", "config": { "includeDateIntervals": [{ "start": "2027-04-01", "end": "2027-04-01" }] }, "valid": true },
+    { "name": "named holidays", "config": { "holidays": [{ "date": "2027-12-25", "name": "Christmas Day" }, { "date": "2027-12-25", "name": "Weihnachten" }] }, "valid": true },
+    { "name": "week numbers and a Today button", "config": { "showWeekNumbers": true, "weekLabel": "Wk", "todayButton": "Today" }, "valid": true },
+    {
+      "name": "labels in another language",
+      "config": {
+        "locale": "de",
+        "previousMonthAriaLabel": "Vorheriger Monat",
+        "nextMonthAriaLabel": "Nächster Monat",
+        "chooseDayAriaLabelPrefix": "Wählen Sie"
+      },
+      "valid": true
+    },
+    {
+      "name": "new dates and periods outside the range are only a warning",
+      "config": {
+        "minDate": "2027-01-01",
+        "maxDate": "2027-01-31",
+        "openToDate": "2027-03-01",
+        "includeDates": ["2027-01-10", "2027-02-01"],
+        "excludeDateIntervals": [{ "start": "2026-12-01", "end": "2026-12-31" }, { "start": "2027-01-25", "end": "2027-02-10" }],
+        "includeDateIntervals": [{ "start": "2027-02-01", "end": "2027-02-28" }],
+        "holidays": [{ "date": "2027-12-25", "name": "Christmas Day" }]
+      },
+      "valid": true,
+      "warningPaths": ["openToDate", "includeDates[1]", "excludeDateIntervals[0]", "includeDateIntervals[0]", "holidays[0]"]
+    },
+    {
+      "name": "range settings without a range are only a warning",
+      "config": { "allowSameDay": true, "swapRange": true, "selectsDisabledDaysInRange": true, "rangeSeparator": " to " },
+      "valid": true,
+      "warningPaths": ["allowSameDay", "swapRange", "selectsDisabledDaysInRange", "rangeSeparator"]
+    },
+    { "name": "range settings turned off give no warning", "config": { "selectsRange": false, "allowSameDay": false, "swapRange": false }, "valid": true },
+    {
+      "name": "popup settings on an inline calendar are only a warning",
+      "config": { "inline": true, "startOpen": true, "withPortal": true, "showIcon": true, "popperPlacement": "top" },
+      "valid": true,
+      "warningPaths": ["startOpen", "withPortal", "showIcon", "popperPlacement"]
+    },
+    { "name": "popup settings on a popup give no warning", "config": { "inline": false, "startOpen": true, "withPortal": true, "showIcon": true, "popperPlacement": "top" }, "valid": true },
+
+    { "name": "bounds in days from today", "today": "2026-12-11", "config": { "minDaysFromToday": 0, "maxDaysFromToday": 30 }, "valid": true },
+    { "name": "a bound in days before today", "today": "2026-12-11", "config": { "minDaysFromToday": -7 }, "valid": true },
+    { "name": "a fixed and a relative bound together", "today": "2026-12-11", "config": { "minDate": "2026-12-01", "maxDaysFromToday": 30 }, "valid": true },
+    {
+      "name": "weekday highlights and yearly dates",
+      "config": {
+        "highlightWeekdays": ["friday"],
+        "yearlyHolidays": [{ "month": 12, "day": 25, "name": "Christmas Day" }, { "month": 2, "day": 29, "name": "Leap day" }],
+        "yearlyExcludedDates": [{ "month": 1, "day": 1 }]
+      },
+      "valid": true
+    },
+    {
+      "name": "listed dates outside a bound in days from today are only a warning",
+      "today": "2026-12-11",
+      "config": {
+        "minDaysFromToday": 0,
+        "maxDaysFromToday": 30,
+        "openToDate": "2027-03-01",
+        "excludeDates": ["2026-12-01", "2026-12-20", "2027-02-01"],
+        "holidays": [{ "date": "2026-12-25", "name": "Christmas Day" }]
+      },
+      "valid": true,
+      "warningPaths": ["openToDate", "excludeDates[0]", "excludeDates[2]"]
+    },
+    {
+      "name": "a relative latest date before a fixed earliest date is only a warning",
+      "today": "2026-12-11",
+      "config": { "minDate": "2027-02-01", "maxDaysFromToday": 30 },
+      "valid": true,
+      "warningPaths": ["maxDaysFromToday"]
+    },
+    { "name": "the same bounds a month later leave dates to pick", "today": "2027-01-15", "config": { "minDate": "2027-02-01", "maxDaysFromToday": 30 }, "valid": true },
+    {
+      "name": "a fixed latest date before a relative earliest date is only a warning",
+      "today": "2026-12-11",
+      "config": { "minDaysFromToday": 60, "maxDate": "2027-01-01" },
+      "valid": true,
+      "warningPaths": ["maxDate"]
+    },
+
+    { "name": "newer version: only the version is reported", "config": { "version": 2, "disabledDays": ["sunday"], "monthsShown": 9 }, "valid": false, "errorPaths": ["version"] },
+    { "name": "version 0", "config": { "version": 0 }, "valid": false, "errorPaths": ["version"] },
+    { "name": "version as text", "config": { "version": "1" }, "valid": false, "errorPaths": ["version"] },
+    { "name": "fractional version", "config": { "version": 1.5 }, "valid": false, "errorPaths": ["version"] },
+    { "name": "unknown setting", "config": { "weekStart": "monday" }, "valid": false, "errorPaths": ["weekStart"] },
+    { "name": "unknown theme setting", "config": { "theme": { "fontFamily": "serif" } }, "valid": false, "errorPaths": ["theme.fontFamily"] },
+    { "name": "config is not an object", "config": [], "valid": false, "errorPaths": [""] },
+    { "name": "theme is not an object", "config": { "theme": "dark" }, "valid": false, "errorPaths": ["theme"] },
+    { "name": "impossible date", "config": { "minDate": "2027-02-30" }, "valid": false, "errorPaths": ["minDate"] },
+    { "name": "not a leap year", "config": { "minDate": "2027-02-29" }, "valid": false, "errorPaths": ["minDate"] },
+    { "name": "relative date words", "config": { "minDate": "next monday" }, "valid": false, "errorPaths": ["minDate"] },
+    { "name": "date with a time", "config": { "maxDate": "2027-01-01T00:00:00Z" }, "valid": false, "errorPaths": ["maxDate"] },
+    { "name": "date as a number", "config": { "minDate": 20270101 }, "valid": false, "errorPaths": ["minDate"] },
+    { "name": "bad date in a list", "config": { "excludeDates": ["2027-01-01", "01/02/2027"] }, "valid": false, "errorPaths": ["excludeDates[1]"] },
+    { "name": "same date twice", "config": { "highlightDates": ["2027-01-01", "2027-01-01"] }, "valid": false, "errorPaths": ["highlightDates"] },
+    { "name": "short weekday name", "config": { "blockedWeekdays": ["sat"] }, "valid": false, "errorPaths": ["blockedWeekdays[0]"] },
+    { "name": "every weekday blocked", "config": { "blockedWeekdays": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] }, "valid": false, "errorPaths": ["blockedWeekdays"] },
+    { "name": "too many months", "config": { "monthsShown": 5 }, "valid": false, "errorPaths": ["monthsShown"] },
+    { "name": "fractional months", "config": { "monthsShown": 2.5 }, "valid": false, "errorPaths": ["monthsShown"] },
+    { "name": "months as text", "config": { "monthsShown": "2" }, "valid": false, "errorPaths": ["monthsShown"] },
+    { "name": "start day as a number", "config": { "calendarStartDay": 1 }, "valid": false, "errorPaths": ["calendarStartDay"] },
+    { "name": "unknown locale", "config": { "locale": "en" }, "valid": false, "errorPaths": ["locale"] },
+    { "name": "unknown date format", "config": { "dateFormat": "yyyy" }, "valid": false, "errorPaths": ["dateFormat"] },
+    { "name": "boolean as text", "config": { "inline": "yes" }, "valid": false, "errorPaths": ["inline"] },
+    { "name": "null setting", "config": { "placeholderText": null }, "valid": false, "errorPaths": ["placeholderText"] },
+    {
+      "name": "placeholder too long",
+      "config": {
+        "placeholderText": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": false,
+      "errorPaths": ["placeholderText"]
+    },
+    { "name": "CSS injection in a colour", "config": { "theme": { "accentColor": "red; background: url(x)" } }, "valid": false, "errorPaths": ["theme.accentColor"] },
+    { "name": "border radius too big", "config": { "theme": { "borderRadius": 99 } }, "valid": false, "errorPaths": ["theme.borderRadius"] },
+    { "name": "several problems at once", "config": { "monthsShown": 0, "theme": { "accentColor": "red" }, "other": true }, "valid": false, "errorPaths": ["monthsShown", "theme.accentColor", "other"] },
+    {
+      "name": "interval end before start",
+      "config": {
+        "excludeDateIntervals": [{ "start": "2027-07-03", "end": "2027-07-18" }, { "start": "2027-07-18", "end": "2027-07-03" }]
+      },
+      "valid": false,
+      "errorPaths": ["excludeDateIntervals[1].end"]
+    },
+    { "name": "interval without an end", "config": { "includeDateIntervals": [{ "start": "2027-04-01" }] }, "valid": false, "errorPaths": ["includeDateIntervals[0]"] },
+    { "name": "bad date in an interval", "config": { "excludeDateIntervals": [{ "start": "2027-07-03", "end": "18/07/2027" }] }, "valid": false, "errorPaths": ["excludeDateIntervals[0].end"] },
+    {
+      "name": "unknown interval setting",
+      "config": { "excludeDateIntervals": [{ "start": "2027-07-03", "end": "2027-07-18", "label": "Winter break" }] },
+      "valid": false,
+      "errorPaths": ["excludeDateIntervals[0].label"]
+    },
+    { "name": "interval as a text", "config": { "excludeDateIntervals": ["2027-07-03 to 2027-07-18"] }, "valid": false, "errorPaths": ["excludeDateIntervals[0]"] },
+    { "name": "holiday with an empty name", "config": { "holidays": [{ "date": "2027-12-25", "name": "" }] }, "valid": false, "errorPaths": ["holidays[0].name"] },
+    { "name": "holiday without a date", "config": { "holidays": [{ "name": "Christmas Day" }] }, "valid": false, "errorPaths": ["holidays[0]"] },
+    { "name": "Today button text too long", "config": { "todayButton": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }, "valid": false, "errorPaths": ["todayButton"] },
+    { "name": "range separator too long", "config": { "selectsRange": true, "rangeSeparator": " until the end of " }, "valid": false, "errorPaths": ["rangeSeparator"] },
+    { "name": "unknown popup placement", "config": { "popperPlacement": "under" }, "valid": false, "errorPaths": ["popperPlacement"] },
+    { "name": "unknown month title format", "config": { "dateFormatCalendar": "MMMM" }, "valid": false, "errorPaths": ["dateFormatCalendar"] },
+    { "name": "unknown month header position", "config": { "monthHeaderPosition": "left" }, "valid": false, "errorPaths": ["monthHeaderPosition"] },
+    { "name": "too many years in the dropdown", "config": { "yearDropdownItemNumber": 101 }, "valid": false, "errorPaths": ["yearDropdownItemNumber"] },
+    { "name": "close on scroll as a function name", "config": { "closeOnScroll": "onScroll" }, "valid": false, "errorPaths": ["closeOnScroll"] },
+    {
+      "name": "label too long",
+      "config": {
+        "nextMonthAriaLabel": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "valid": false,
+      "errorPaths": ["nextMonthAriaLabel"]
+    },
+    {
+      "name": "no warnings for an invalid config",
+      "config": { "inline": true, "startOpen": true, "excludeDateIntervals": [{ "start": "2027-02-01", "end": "2027-01-01" }] },
+      "valid": false,
+      "errorPaths": ["excludeDateIntervals[0].end"]
+    },
+    { "name": "maxDate before minDate", "config": { "minDate": "2027-02-01", "maxDate": "2027-01-01" }, "valid": false, "errorPaths": ["maxDate"] },
+    { "name": "rules run only after the schema passes", "config": { "minDate": "2027-02-01", "maxDate": "2027-01-01", "monthsShown": 0 }, "valid": false, "errorPaths": ["monthsShown"] },
+    { "name": "minDate with minDaysFromToday", "config": { "minDate": "2027-01-01", "minDaysFromToday": 0 }, "valid": false, "errorPaths": ["minDaysFromToday"] },
+    { "name": "maxDate with maxDaysFromToday", "config": { "maxDate": "2027-01-01", "maxDaysFromToday": 30 }, "valid": false, "errorPaths": ["maxDaysFromToday"] },
+    { "name": "bounds in days from today out of order", "config": { "minDaysFromToday": 10, "maxDaysFromToday": 5 }, "valid": false, "errorPaths": ["maxDaysFromToday"] },
+    { "name": "too many days from today", "config": { "maxDaysFromToday": 3651 }, "valid": false, "errorPaths": ["maxDaysFromToday"] },
+    { "name": "days from today as words", "config": { "minDaysFromToday": "today" }, "valid": false, "errorPaths": ["minDaysFromToday"] },
+    { "name": "fractional days from today", "config": { "minDaysFromToday": 1.5 }, "valid": false, "errorPaths": ["minDaysFromToday"] },
+    { "name": "a yearly day that never exists", "config": { "yearlyHolidays": [{ "month": 2, "day": 30, "name": "Never" }] }, "valid": false, "errorPaths": ["yearlyHolidays[0].day"] },
+    { "name": "31 April", "config": { "yearlyExcludedDates": [{ "month": 12, "day": 25 }, { "month": 4, "day": 31 }] }, "valid": false, "errorPaths": ["yearlyExcludedDates[1].day"] },
+    { "name": "month 13", "config": { "yearlyExcludedDates": [{ "month": 13, "day": 1 }] }, "valid": false, "errorPaths": ["yearlyExcludedDates[0].month"] },
+    { "name": "yearly holiday without a name", "config": { "yearlyHolidays": [{ "month": 12, "day": 25 }] }, "valid": false, "errorPaths": ["yearlyHolidays[0]"] },
+    { "name": "yearly date written as a full date", "config": { "yearlyExcludedDates": ["2027-12-25"] }, "valid": false, "errorPaths": ["yearlyExcludedDates[0]"] },
+    { "name": "short weekday name to highlight", "config": { "highlightWeekdays": ["fri"] }, "valid": false, "errorPaths": ["highlightWeekdays[0]"] }
+  ]
+}

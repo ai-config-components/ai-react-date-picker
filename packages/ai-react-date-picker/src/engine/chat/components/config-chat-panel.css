@@ -1,0 +1,134 @@
+/* Config mode's chat panel. Plain, neutral styling that inherits the host
+   page's font; every class carries the ardp- prefix, so it never clashes with the host's classes. */
+
+.ardp-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 32rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d9e0;
+  border-radius: 0.5rem;
+  background: #f6f8fa;
+}
+
+.ardp-chat__hint {
+  margin: 0;
+  color: #59636e;
+}
+
+.ardp-chat__transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ardp-chat__entry {
+  max-width: 85%;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  border: 1px solid #d1d9e0;
+}
+
+.ardp-chat__entry--admin {
+  align-self: flex-end;
+  background: #ddf4ff;
+  border-color: #b6e3ff;
+}
+
+.ardp-chat__entry--assistant {
+  align-self: flex-start;
+}
+
+.ardp-chat__entry--problem {
+  border-color: #cf222e;
+  color: #a40e26;
+}
+
+.ardp-chat__entry--info,
+.ardp-chat__entry--busy {
+  color: #59636e;
+  font-style: italic;
+}
+
+.ardp-chat__details {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875em;
+  color: #59636e;
+}
+
+.ardp-chat__preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #d4a72c;
+  border-radius: 0.5rem;
+  background: #fff8c5;
+}
+
+.ardp-chat__preview-bar span {
+  flex: 1;
+}
+
+.ardp-chat__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ardp-chat__form textarea {
+  font: inherit;
+  resize: vertical;
+}
+
+.ardp-chat__form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ardp-chat__counter {
+  font-size: 0.875em;
+  color: #59636e;
+}
+
+.ardp-chat__counter--over {
+  color: #a40e26;
+  font-weight: 600;
+}
+
+.ardp-chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 0.875em;
+  color: #59636e;
+}
+
+.ardp-chat__suggestions ul {
+  display: contents;
+}
+
+.ardp-chat__suggestions li {
+  list-style: none;
+}
+
+.ardp-chat__suggestions button {
+  font: inherit;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid #d1d9e0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2328;
+  cursor: pointer;
+}

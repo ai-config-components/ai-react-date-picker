@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Its own project: the container host and the sample host both have a Program class for WebApplicationFactory. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AiReactDatePicker.Server.Container\AiReactDatePicker.Server.Container.csproj" />
+  </ItemGroup>
+
+  <!-- The same scripted model as the handler's tests. -->
+  <ItemGroup>
+    <Compile Include="..\AiReactDatePicker.Server.Tests\FakeChatClient.cs" Link="FakeChatClient.cs" />
+  </ItemGroup>
+
+  <!-- The image's notices, checked against the packages it ships (ThirdPartyNoticesTests). -->
+  <ItemGroup>
+    <None Include="..\..\src\AiReactDatePicker.Server.Container\THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

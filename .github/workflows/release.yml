@@ -1,0 +1,153 @@
+# Publishes a release when a version tag (v0.1.0, or v0.2.0-beta.1 for a prerelease) is pushed:
+# the npm package ai-react-date-picker and the NuGet package AiReactDatePicker.Server, then a
+# GitHub Release. Both packages share one version, so customers can see which versions go together.
+#
+# Order: the full CI checks, then a check that the tag matches the versions in the package files,
+# then the packages are built once, and the publish job publishes exactly those files after the
+# maintainer approves the "release" environment.
+#
+# No registry key is stored: npm and nuget.org trust this workflow through GitHub's OIDC token
+# (trusted publishing), and npm records provenance. Set up once, outside the repository:
+# - npm: package settings → Trusted publishing → GitHub Actions, this repository, release.yml,
+#   environment "release". npm can only be configured for a package that exists, so the very first
+#   version is published by hand.
+# - nuget.org: Trusted publishing policy for this repository, release.yml, environment "release";
+#   repository variable NUGET_USER holds the nuget.org user name (not secret).
+# - GitHub: Settings → Environments → "release", with the maintainer as required reviewer and
+#   deployment limited to tags matching v*.
+#
+# A failed run can be re-run: a version already on npm is skipped, and NuGet skips duplicates.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# One release at a time, and never cancel one that has started publishing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  # Fails before anything is built if the tag and the package versions disagree.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      npm-tag: ${{ steps.check.outputs.npm-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          npm_version=$(node -p "require('./packages/ai-react-date-picker/package.json').version")
+          nuget_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' server/src/AiReactDatePicker.Server/AiReactDatePicker.Server.csproj)
+          echo "tag $version, npm $npm_version, NuGet $nuget_version"
+          if [ "$version" != "$npm_version" ] || [ "$version" != "$nuget_version" ]; then
+            echo "::error::Tag $TAG does not match packages/ai-react-date-picker/package.json ($npm_version) and AiReactDatePicker.Server.csproj ($nuget_version)."
+            exit 1
+          fi
+          # A prerelease (0.2.0-beta.1) goes to npm's "next" tag, so npm install still gets the last stable version.
+          case "$version" in *-*) npm_tag=next ;; *) npm_tag=latest ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "npm-tag=$npm_tag" >> "$GITHUB_OUTPUT"
+
+  # Builds each package once; the publish job publishes these exact files.
+  pack:
+    needs: [checks, version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: server/global.json
+      - run: npm ci
+      - name: Pack the npm package
+        run: npm pack -w packages/ai-react-date-picker --pack-destination release
+      - name: Pack the NuGet package
+        # Only the handler: the EF Core storage package is not released yet.
+        run: dotnet pack server/src/AiReactDatePicker.Server -c Release -o release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: [version, pack]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # the GitHub Release
+      id-token: write # trusted publishing to npm and nuget.org, and npm provenance
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      # Only global.json, so this job sets up the same .NET SDK as CI and the build job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: server/global.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: server/global.json
+
+      - name: Publish to npm
+        env:
+          NPM_TAG: ${{ needs.version.outputs.npm-tag }}
+        run: |
+          if npm view "ai-react-date-picker@$VERSION" version > /dev/null 2>&1; then
+            echo "ai-react-date-picker $VERSION is already on npm; skipped."
+          else
+            npm publish "release/ai-react-date-picker-$VERSION.tgz" --provenance --access public --tag "$NPM_TAG"
+          fi
+
+      - name: Log in to nuget.org
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        # Pushing the .nupkg also pushes the .snupkg beside it to the symbol server.
+        run: dotnet nuget push "release/AiReactDatePicker.Server.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; skipped."
+            exit 0
+          fi
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes $prerelease

@@ -1,0 +1,26 @@
+{
+  "name": "ai-date-picker-workspace",
+  "private": true,
+  "description": "npm workspaces root: the ai-react-date-picker package and its demo app, kept apart so the demo never ships in the package.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/ai-react-date-picker",
+    "apps/demo"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/demo",
+    "build": "npm run build --workspaces",
+    "build:lib": "npm run build -w packages/ai-react-date-picker",
+    "build:site": "npm run build:site -w apps/demo",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "lint": "oxlint",
+    "test:coverage": "npm run test:coverage --workspaces",
+    "check:package": "npm run check:package -w packages/ai-react-date-picker"
+  },
+  "devDependencies": {
+    "eslint-plugin-testing-library": "7.16.3",
+    "oxlint": "1.97.0"
+  }
+}

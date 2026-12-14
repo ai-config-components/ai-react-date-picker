@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Date picker settings",
+  "description": "Settings for a react-datepicker date picker. Only these settings can be changed. Dates are always written as YYYY-MM-DD.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "description": "The version of the picker's settings these were saved with. The picker fills it in when settings are kept; it is not something to change. Settings saved without it are version 1.",
+      "type": "integer",
+      "enum": [1],
+      "examples": [1]
+    },
+    "selectsRange": {
+      "description": "Let the user pick a start date and an end date (a range) instead of a single date.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "allowSameDay": {
+      "description": "With a range, let the start and end be the same day. Only works when selectsRange is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "swapRange": {
+      "description": "With a range, if the user picks an end date before the start date, swap them instead of starting again. Only works when selectsRange is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "selectsDisabledDaysInRange": {
+      "description": "With a range, let the range run across days that cannot be picked (for example a weekend in the middle). Only works when selectsRange is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "minDate": {
+      "description": "The earliest date the user can pick, written as YYYY-MM-DD. Days before it are greyed out.",
+      "type": "string",
+      "format": "date",
+      "examples": ["2027-01-01"]
+    },
+    "maxDate": {
+      "description": "The latest date the user can pick, written as YYYY-MM-DD. Days after it are greyed out. Must not be before minDate.",
+      "type": "string",
+      "format": "date",
+      "examples": ["2027-12-31"]
+    },
+    "minDaysFromToday": {
+      "description": "The earliest date the user can pick, as a number of days from today: 0 is today, 1 is tomorrow and -7 is a week ago. Worked out from the user's own date each time the picker is shown, so the window moves with the calendar. Use it instead of minDate when the request is relative to today, such as \"no dates before today\". Cannot be used together with minDate.",
+      "type": "integer",
+      "minimum": -3650,
+      "maximum": 3650,
+      "examples": [0]
+    },
+    "maxDaysFromToday": {
+      "description": "The latest date the user can pick, as a number of days from today: 0 is today and 30 is 30 days from today. Worked out from the user's own date each time the picker is shown. Use it instead of maxDate when the request is relative to today, such as \"only the next 30 days\". Cannot be used together with maxDate, and must not be smaller than minDaysFromToday.",
+      "type": "integer",
+      "minimum": -3650,
+      "maximum": 3650,
+      "examples": [30]
+    },
+    "openToDate": {
+      "description": "The month the calendar shows when it opens and no date is picked yet, written as YYYY-MM-DD (any day in that month). When not set, it opens on the current month.",
+      "type": "string",
+      "format": "date",
+      "examples": ["2027-06-01"]
+    },
+    "includeDates": {
+      "description": "The only dates the user can pick, each written as YYYY-MM-DD. Every other day is greyed out. Use it for a short list of allowed days, such as open days.",
+      "type": "array",
+      "items": { "type": "string", "format": "date" },
+      "uniqueItems": true,
+      "maxItems": 366,
+      "examples": [["2027-03-06", "2027-03-13", "2027-03-20"]]
+    },
+    "excludeDates": {
+      "description": "Specific dates the user cannot pick, such as public holidays, each written as YYYY-MM-DD.",
+      "type": "array",
+      "items": { "type": "string", "format": "date" },
+      "uniqueItems": true,
+      "maxItems": 366,
+      "examples": [["2027-12-25", "2027-12-26"]]
+    },
+    "excludeDateIntervals": {
+      "description": "Periods the user cannot pick, such as a school holiday or a shutdown, each with a first day (start) and last day (end) written as YYYY-MM-DD. Both ends are included.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end"],
+        "properties": {
+          "start": {
+            "description": "First day of the period, written as YYYY-MM-DD.",
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "description": "Last day of the period, written as YYYY-MM-DD. Must not be before start.",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "examples": [[{ "start": "2027-07-03", "end": "2027-07-18" }]]
+    },
+    "includeDateIntervals": {
+      "description": "The only periods the user can pick, each with a first day (start) and last day (end) written as YYYY-MM-DD. Every day outside them is greyed out. Both ends are included.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end"],
+        "properties": {
+          "start": {
+            "description": "First day of the period, written as YYYY-MM-DD.",
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "description": "Last day of the period, written as YYYY-MM-DD. Must not be before start.",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "examples": [[{ "start": "2027-04-01", "end": "2027-04-30" }]]
+    },
+    "highlightDates": {
+      "description": "Dates shown with a highlight so they stand out, such as special offers, each written as YYYY-MM-DD. Highlighted dates can still be picked unless they are also excluded.",
+      "type": "array",
+      "items": { "type": "string", "format": "date" },
+      "uniqueItems": true,
+      "maxItems": 366,
+      "examples": [["2027-06-01", "2027-06-15"]]
+    },
+    "holidays": {
+      "description": "Holidays to mark in the calendar, each with its date (YYYY-MM-DD) and name; the name shows when the user hovers over the day. Holidays can still be picked unless they are also excluded.",
+      "type": "array",
+      "maxItems": 366,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "name"],
+        "properties": {
+          "date": {
+            "description": "The day of the holiday, written as YYYY-MM-DD.",
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "description": "The holiday name shown on hover, up to 100 characters.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "examples": [[{ "date": "2027-12-25", "name": "Christmas Day" }]]
+    },
+    "blockedWeekdays": {
+      "description": "Days of the week the user cannot pick, for example saturday and sunday to block weekends. At least one weekday must stay pickable.",
+      "type": "array",
+      "items": { "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] },
+      "uniqueItems": true,
+      "maxItems": 6,
+      "x-messages": { "maxItems": "must leave at least one weekday pickable, so it can list at most six days." },
+      "examples": [["saturday", "sunday"]]
+    },
+    "highlightWeekdays": {
+      "description": "Days of the week highlighted in every week, for example friday. Highlighted days can still be picked unless they are also blocked.",
+      "type": "array",
+      "items": { "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] },
+      "uniqueItems": true,
+      "maxItems": 7,
+      "examples": [["friday"]]
+    },
+    "yearlyHolidays": {
+      "description": "Holidays on the same day every year, such as Christmas Day, each with its month, day and name; the name shows when the user hovers over the day. Use it instead of holidays for dates that repeat every year. They can still be picked unless they are also excluded.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "day", "name"],
+        "properties": {
+          "month": {
+            "description": "The month, from 1 (January) to 12 (December).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "day": {
+            "description": "The day of the month, from 1 to 31. It must exist in that month; 29 February applies in leap years only.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          },
+          "name": {
+            "description": "The holiday name shown on hover, up to 100 characters.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "examples": [[{ "month": 12, "day": 25, "name": "Christmas Day" }]]
+    },
+    "yearlyExcludedDates": {
+      "description": "Dates the user cannot pick in any year, such as 25 December, each with its month and day. Use it instead of excludeDates for dates that repeat every year.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "day"],
+        "properties": {
+          "month": {
+            "description": "The month, from 1 (January) to 12 (December).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "day": {
+            "description": "The day of the month, from 1 to 31. It must exist in that month; 29 February applies in leap years only.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          }
+        }
+      },
+      "examples": [[{ "month": 12, "day": 25 }]]
+    },
+    "monthsShown": {
+      "description": "How many months are shown side by side, from 1 to 4.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "examples": [2]
+    },
+    "showPreviousMonths": {
+      "description": "With several months shown, show the months before the picked date instead of after it.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "monthHeaderPosition": {
+      "description": "With several months shown, where each month name sits: top (above the day names, the usual place), middle (between the day names and the days) or bottom (under the days).",
+      "enum": ["top", "middle", "bottom"],
+      "examples": ["middle"]
+    },
+    "calendarStartDay": {
+      "description": "The day each week starts on in the calendar grid. When not set, the locale decides.",
+      "enum": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
+      "examples": ["monday"]
+    },
+    "locale": {
+      "description": "Language and regional conventions for month and day names: en-GB (English, UK), en-US (English, US), de (German), fr (French), es (Spanish) or nl (Dutch). When not set, en-US is used.",
+      "enum": ["en-GB", "en-US", "de", "fr", "es", "nl"],
+      "examples": ["en-GB"]
+    },
+    "inline": {
+      "description": "Show the calendar always open on the page. When false or not set, the calendar opens as a popup under a text box.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "fixedHeight": {
+      "description": "Always show six weeks, so the calendar keeps the same height from month to month.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "peekNextMonth": {
+      "description": "Show the first days of the next month in the empty cells after the last day of the month.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "showWeekNumbers": {
+      "description": "Show the week number at the start of each week row.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "weekLabel": {
+      "description": "Heading of the week number column, up to 20 characters. Only shown when showWeekNumbers is true. When not set, \"#\" is used.",
+      "type": "string",
+      "maxLength": 20,
+      "examples": ["Wk"]
+    },
+    "useWeekdaysShort": {
+      "description": "Write day names in their short form (Mon, Tue) instead of the shortest form (Mo, Tu).",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "dateFormat": {
+      "description": "How the chosen date is written in the text box: yyyy-MM-dd (2027-01-31), dd/MM/yyyy (31/01/2027), MM/dd/yyyy (01/31/2027), d MMM yyyy (31 Jan 2027) or EEEE, d MMMM yyyy (Sunday, 31 January 2027).",
+      "enum": ["yyyy-MM-dd", "dd/MM/yyyy", "MM/dd/yyyy", "d MMM yyyy", "EEEE, d MMMM yyyy"],
+      "examples": ["dd/MM/yyyy"]
+    },
+    "dateFormatCalendar": {
+      "description": "How the month title above the days is written: LLLL yyyy (January 2027), LLL yyyy (Jan 2027), MM/yyyy (01/2027) or yyyy-MM (2027-01). When not set, LLLL yyyy is used.",
+      "enum": ["LLLL yyyy", "LLL yyyy", "MM/yyyy", "yyyy-MM"],
+      "examples": ["LLL yyyy"]
+    },
+    "showMonthDropdown": {
+      "description": "Show a dropdown in the calendar header to jump straight to a month.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "showYearDropdown": {
+      "description": "Show a dropdown in the calendar header to jump straight to a year.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "showMonthYearDropdown": {
+      "description": "Show one dropdown in the calendar header that lists months with their year, such as January 2027, to jump straight to one.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "useShortMonthInDropdown": {
+      "description": "Write month names in their short form (Jan) in the month dropdowns.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "yearDropdownItemNumber": {
+      "description": "How many years the year dropdown lists around the current year, from 1 to 100.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "examples": [10]
+    },
+    "scrollableYearDropdown": {
+      "description": "Make the year dropdown a scrolling list, which suits a long list of years.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "scrollableMonthYearDropdown": {
+      "description": "Make the combined month-and-year dropdown a scrolling list.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "forceShowMonthNavigation": {
+      "description": "Always show the previous and next month arrows, even when month or year dropdowns are shown.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "showDisabledMonthNavigation": {
+      "description": "Show the month arrows greyed out, instead of hiding them, when minDate or maxDate stops the calendar from going further.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "todayButton": {
+      "description": "Show a button under the calendar that picks today, with this text on it, up to 50 characters.",
+      "type": "string",
+      "maxLength": 50,
+      "examples": ["Today"]
+    },
+    "isClearable": {
+      "description": "Show a small button that clears the chosen date.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "placeholderText": {
+      "description": "Hint text shown in the empty text box, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Choose a delivery date"]
+    },
+    "showIcon": {
+      "description": "Show a calendar icon in the text box. Has no effect when inline is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "toggleCalendarOnIconClick": {
+      "description": "Clicking the calendar icon opens the calendar, and clicking it again closes it. Only works when showIcon is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "showPopperArrow": {
+      "description": "Show the small arrow on the popup that points at the text box. Set it to false to hide the arrow.",
+      "type": "boolean",
+      "examples": [false]
+    },
+    "popperPlacement": {
+      "description": "Where the popup calendar opens next to the text box: top, bottom, left or right, optionally followed by -start or -end to line it up with that edge, for example bottom-start. Has no effect when inline is true.",
+      "enum": [
+        "top",
+        "top-start",
+        "top-end",
+        "bottom",
+        "bottom-start",
+        "bottom-end",
+        "left",
+        "left-start",
+        "left-end",
+        "right",
+        "right-start",
+        "right-end"
+      ],
+      "examples": ["bottom-end"]
+    },
+    "withPortal": {
+      "description": "Open the calendar in the middle of the screen over a dimmed page, instead of under the text box. Useful on small screens. Has no effect when inline is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "rangeSeparator": {
+      "description": "Text written between the start and end date in the text box, up to 10 characters, for example \" to \". Only works when selectsRange is true. When not set, \" - \" is used.",
+      "type": "string",
+      "maxLength": 10,
+      "examples": [" to "]
+    },
+    "shouldCloseOnSelect": {
+      "description": "Close the popup as soon as a date is picked. Set it to false to keep it open. When not set, it closes.",
+      "type": "boolean",
+      "examples": [false]
+    },
+    "closeOnScroll": {
+      "description": "Close the popup when the page is scrolled.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "startOpen": {
+      "description": "Open the popup calendar as soon as the page loads. Has no effect when inline is true.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "preventOpenOnFocus": {
+      "description": "Do not open the popup when the text box gets focus, for example by tabbing into it; the user clicks to open it.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "strictParsing": {
+      "description": "Accept a date typed into the text box only when it matches dateFormat exactly.",
+      "type": "boolean",
+      "examples": [true]
+    },
+    "enableTabLoop": {
+      "description": "While the popup is open, keep the Tab key moving inside the calendar instead of leaving it. Set it to false to let Tab leave. When not set, it stays inside.",
+      "type": "boolean",
+      "examples": [false]
+    },
+    "clearButtonTitle": {
+      "description": "Tooltip of the clear button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Clear date"]
+    },
+    "previousMonthButtonLabel": {
+      "description": "Text of the previous month button, up to 100 characters, read by screen readers.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Previous month"]
+    },
+    "nextMonthButtonLabel": {
+      "description": "Text of the next month button, up to 100 characters, read by screen readers.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Next month"]
+    },
+    "previousYearButtonLabel": {
+      "description": "Text of the previous year button, up to 100 characters, read by screen readers.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Previous year"]
+    },
+    "nextYearButtonLabel": {
+      "description": "Text of the next year button, up to 100 characters, read by screen readers.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Next year"]
+    },
+    "previousMonthAriaLabel": {
+      "description": "Screen reader name of the previous month button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Vorheriger Monat"]
+    },
+    "nextMonthAriaLabel": {
+      "description": "Screen reader name of the next month button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Nächster Monat"]
+    },
+    "previousYearAriaLabel": {
+      "description": "Screen reader name of the previous year button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Vorheriges Jahr"]
+    },
+    "nextYearAriaLabel": {
+      "description": "Screen reader name of the next year button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Nächstes Jahr"]
+    },
+    "ariaLabelClose": {
+      "description": "Screen reader name of the clear button, up to 100 characters.",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Datum löschen"]
+    },
+    "chooseDayAriaLabelPrefix": {
+      "description": "Words a screen reader says before a day that can be picked, up to 100 characters, for example \"Choose\".",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Wählen Sie"]
+    },
+    "disabledDayAriaLabelPrefix": {
+      "description": "Words a screen reader says before a day that cannot be picked, up to 100 characters, for example \"Not available\".",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Nicht verfügbar"]
+    },
+    "weekAriaLabelPrefix": {
+      "description": "Words a screen reader says before a week number, up to 100 characters, for example \"week\".",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Woche"]
+    },
+    "monthAriaLabelPrefix": {
+      "description": "Words a screen reader says before the month name, up to 100 characters, for example \"month\".",
+      "type": "string",
+      "maxLength": 100,
+      "examples": ["Monat"]
+    },
+    "theme": {
+      "description": "Colours and corner rounding of the calendar.",
+      "type": "object",
+      "examples": [{ "accentColor": "#0969da", "borderRadius": 8 }],
+      "additionalProperties": false,
+      "properties": {
+        "accentColor": {
+          "description": "Colour of selected days and ranges, as a hex colour such as #0969da.",
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "examples": ["#0969da"]
+        },
+        "backgroundColor": {
+          "description": "Background colour of the calendar, as a hex colour such as #ffffff.",
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "examples": ["#ffffff"]
+        },
+        "textColor": {
+          "description": "Colour of day numbers, day names and the month title, as a hex colour such as #1f2328.",
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "examples": ["#1f2328"]
+        },
+        "borderRadius": {
+          "description": "How rounded the calendar corners are, in pixels from 0 (square) to 24.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24,
+          "examples": [8]
+        }
+      }
+    }
+  }
+}

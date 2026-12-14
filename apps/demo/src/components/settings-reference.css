@@ -1,0 +1,42 @@
+.settings-reference {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.settings-reference summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.settings-reference summary:hover {
+  color: var(--accent);
+}
+
+.settings-reference dl {
+  max-height: 32rem;
+  margin: 0.5rem 0 0;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+
+.settings-reference__row {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings-reference__row:first-child {
+  border-top: 0;
+}
+
+.settings-reference dt code {
+  font-weight: 600;
+}
+
+.settings-reference dd {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.settings-reference code {
+  font-size: 0.8125rem;
+}

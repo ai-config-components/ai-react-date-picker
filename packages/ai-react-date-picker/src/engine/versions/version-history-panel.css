@@ -1,0 +1,80 @@
+/* Config mode's version history. Neutral styling like the chat panel;
+   every class carries the ardp- prefix, so it never clashes with the host's classes. */
+
+.ardp-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.75rem;
+  border: 1px solid #d1d9e0;
+  border-radius: 0.5rem;
+  background: #f6f8fa;
+}
+
+.ardp-history__header,
+.ardp-history__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ardp-history__title {
+  flex: 1;
+  margin: 0;
+  font-size: 1em;
+}
+
+.ardp-history__hint {
+  margin: 0;
+  color: #59636e;
+}
+
+.ardp-history__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ardp-history__version {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #d1d9e0;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.ardp-history__version--current {
+  border-color: #0969da;
+}
+
+.ardp-history__time {
+  flex: 1;
+  font-size: 0.875em;
+  color: #59636e;
+}
+
+.ardp-history__badge {
+  font-size: 0.875em;
+  color: #0969da;
+  font-weight: 600;
+}
+
+.ardp-history__problem {
+  font-size: 0.875em;
+  color: #a40e26;
+}
+
+.ardp-history__problem ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}

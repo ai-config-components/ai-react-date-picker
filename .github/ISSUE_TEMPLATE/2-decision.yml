@@ -1,0 +1,32 @@
+name: Decision
+description: An open question to decide. It closes with a comment that records the answer and why.
+title: "Decision: "
+labels: [decision]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open a decision only for the maintainer's call: real options with trade-offs, where later work depends on the answer. Choices inside a story's scope go in the story instead.
+
+        A decision explains itself: the context and the options stay here even after the answer is chosen. See `CONTRIBUTING.md`.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What led to the question, and what depends on the answer.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The question itself, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its main pros and cons. Say which one you would choose, if any, and why.
+    validations:
+      required: true

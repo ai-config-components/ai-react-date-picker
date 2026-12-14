@@ -1,0 +1,38 @@
+name: Story
+description: A piece of the project's own work, done on one branch with one pull request.
+labels: [story]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A story explains itself: in a year, this issue is where someone will look to learn why the work was done. See `CONTRIBUTING.md`.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem or need, and why it matters now. Someone who has not seen the conversation should understand it.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What will change. Name the files, settings or behaviour, and any choice already made.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements that are true when the story is done.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this story does not do, and where that work belongs (another issue, later, never).
+    validations:
+      required: true

@@ -1,0 +1,86 @@
+{
+  "name": "ai-react-date-picker",
+  "version": "0.1.0",
+  "description": "An AI-configured React date picker: a chat agent changes a schema-validated JSON config for react-datepicker.",
+  "license": "MIT",
+  "author": "Jaswinder Singh",
+  "homepage": "https://ai-config-components.github.io/ai-react-date-picker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-config-components/ai-react-date-picker.git",
+    "directory": "packages/ai-react-date-picker"
+  },
+  "bugs": {
+    "url": "https://github.com/ai-config-components/ai-react-date-picker/issues"
+  },
+  "keywords": [
+    "react",
+    "datepicker",
+    "date-picker",
+    "react-datepicker",
+    "ai",
+    "llm",
+    "chat",
+    "json-schema",
+    "configuration"
+  ],
+  "type": "module",
+  "main": "./lib/index.js",
+  "module": "./lib/index.js",
+  "types": "./lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./style.css": "./lib/style.css",
+    "./schema.json": "./lib/schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.lib.json && node scripts/add-declaration-extensions.mjs",
+    "prepack": "npm run build && node -e \"require('fs').copyFileSync('../../LICENSE', 'LICENSE')\"",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints style.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.8",
+    "date-fns": "^4.4.0",
+    "react-datepicker": "9.1.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/ui": "5.1.2",
+    "jsdom": "31.3.0",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}

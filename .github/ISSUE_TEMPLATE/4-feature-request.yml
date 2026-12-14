@@ -1,0 +1,22 @@
+name: Feature request
+description: Something you would like the date picker or the server handler to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want
+      description: What should be possible, for example a setting that the chat can change.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What you are trying to do, and why it matters to you. This helps us find the best way to do it.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        The date picker can only do what its library (react-datepicker) can do: the AI changes its settings and writes no code. A request beyond that may be answered "not supported".

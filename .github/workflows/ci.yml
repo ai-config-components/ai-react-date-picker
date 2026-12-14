@@ -1,0 +1,83 @@
+# Checks the npm workspace (packages/, apps/) and server/ on every pull request and every push
+# to main, so nothing merges without the tests. Can also be started by hand (Actions tab).
+# Needs no secrets: the server tests use a fake IChatClient. Actions are pinned to commit SHAs
+# so a moved tag cannot change what runs; Renovate keeps them up to date.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # The release workflow runs these same checks before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The npm workspace at the repository root: the package and the demo app.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      # Checks the packed npm package as customers get it: package.json fields and exports
+      # (publint), and that its types resolve for each TypeScript module resolution (attw).
+      - run: npm run check:package
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      # The whole repository: the server project embeds schemas/ from the root.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: server/global.json
+      - run: dotnet test
+
+  # The container image, for backends that are not .NET. Built and smoke-tested, not pushed.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -f server/src/AiReactDatePicker.Server.Container/Dockerfile -t ai-react-date-picker-server:ci .
+      - name: Runs as a non-root user
+        run: |
+          uid=$(docker run --rm --entrypoint id ai-react-date-picker-server:ci -u)
+          echo "uid: $uid"
+          test "$uid" != "0"
+      - name: Refuses to start without an API key and authorization settings
+        run: |
+          set +e
+          output=$(docker run --rm ai-react-date-picker-server:ci 2>&1)
+          code=$?
+          set -e
+          echo "$output"
+          test "$code" -ne 0
+          echo "$output" | grep -q "Llm__ApiKey"
+          echo "$output" | grep -q "No authorization is configured"

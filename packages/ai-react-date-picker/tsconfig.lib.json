@@ -1,0 +1,14 @@
+{
+  // Type declarations for the npm package: tsc -p tsconfig.lib.json
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",
+    "types": ["vite/client"],
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./lib/types",
+    "rootDir": "./src"
+  },
+  "include": ["src/index.ts"]
+}

@@ -1,0 +1,96 @@
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --bg: #f6f8fa;
+  --surface: #fff;
+  --panel: #f6f8fa;
+  --border: #d1d9e0;
+  --accent: #0969da;
+  --error: #cf222e;
+  --warning: #9a6700;
+  --code-bg: #1f2328;
+  --code-text: #e6edf3;
+  --radius: 0.75rem;
+  --shadow: 0 1px 2px rgb(31 35 40 / 6%), 0 1px 3px rgb(31 35 40 / 8%);
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  font: 15px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A white panel that groups one part of a view. */
+.demo-card {
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.demo-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.demo-card > :last-child {
+  margin-bottom: 0;
+}
+
+/* Buttons of the demo itself; the package's own buttons keep the look a customer gets. */
+.demo-button {
+  padding: 0.3125rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.demo-button:hover {
+  background: var(--panel);
+}
+
+/* A dark code block, for the saved config and code samples. */
+.demo-code {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow: auto;
+  font: 0.8125rem/1.55 var(--mono);
+  color: var(--code-text);
+  background: var(--code-bg);
+  border-radius: 0.5rem;
+  tab-size: 2;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+}

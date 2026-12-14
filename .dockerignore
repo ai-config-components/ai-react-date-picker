@@ -1,0 +1,9 @@
+# Send the container build only what it needs (server/src/AiReactDatePicker.Server.Container/Dockerfile),
+# so nothing else, such as a .env file or local secrets, can end up in an image layer.
+*
+!LICENSE
+!schemas/
+!server/Directory.Build.props
+!server/src/
+**/bin/
+**/obj/

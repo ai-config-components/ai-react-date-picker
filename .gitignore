@@ -1,0 +1,32 @@
+node_modules/
+dist/
+dist-site/
+.env
+.env.*
+*.local
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+# Visual Studio generates this with random ports; the container is configured through environment variables instead
+server/src/AiReactDatePicker.Server.Container/Properties/launchSettings.json
+
+# NuGet pack output
+artifacts/
+
+# npm pack output
+*.tgz
+
+# Vitest coverage reports
+coverage/
+
+# SQLite databases of the sample host's optional storage
+*.db
+*.db-shm
+*.db-wal
+
+# Copied from the root LICENSE into the npm package by its prepack script
+packages/ai-react-date-picker/LICENSE

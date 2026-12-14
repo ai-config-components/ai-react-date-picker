@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what you saw. Include the config JSON, the chat request or the error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - ai-react-date-picker (npm, web)
+        - AiReactDatePicker.Server handler (.NET)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: The package version, and the others that matter (React, Node.js, .NET, browser, operating system).
+      placeholder: |
+        ai-react-date-picker 0.1.0, React 19.2, Chrome 143 on Windows 11
+    validations:
+      required: true
