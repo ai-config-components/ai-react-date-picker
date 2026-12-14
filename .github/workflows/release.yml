@@ -80,7 +80,10 @@ jobs:
           global-json-file: server/global.json
       - run: npm ci
       - name: Pack the npm package
-        run: npm pack -w packages/ai-react-date-picker --pack-destination release
+        # npm pack does not create its destination folder, so it is made first.
+        run: |
+          mkdir -p release
+          npm pack -w packages/ai-react-date-picker --pack-destination release
       - name: Pack the NuGet package
         # Only the handler: the EF Core storage package is not released yet.
         run: dotnet pack server/src/AiReactDatePicker.Server -c Release -o release
