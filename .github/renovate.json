@@ -42,8 +42,8 @@
       "allowedVersions": "/^10\\./"
     },
     {
-      "description": "Node (setup-node in the workflows) and @types/node stay on Node 24 together. @types/node describes one Node major version, so if only the workflows moved on, TypeScript would check against an older API than CI runs. Moving to a new Node major version is a deliberate upgrade, not a dependency bump; raise this limit for both at once when it happens.",
-      "matchPackageNames": ["node", "@types/node"],
+      "description": "Node (setup-node in the workflows) and @types/node stay on Node 24 together. @types/node describes one Node major version, so if only the workflows moved on, TypeScript would check against an older API than CI runs. Moving to a new Node major version is a deliberate upgrade, not a dependency bump; raise this limit for both at once when it happens. Renovate looks up the setup-node version as the package actions/node-versions, so the name node alone does not match it.",
+      "matchPackageNames": ["node", "actions/node-versions", "@types/node"],
       "allowedVersions": "<25"
     },
     {
