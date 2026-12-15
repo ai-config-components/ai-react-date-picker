@@ -22,6 +22,8 @@ npm run preview:site -w apps/demo   # http://localhost:4173/ai-react-date-picker
 
 `.github/workflows/pages.yml` builds and deploys it on every push to `main`.
 
+Google finds the site through the description and canonical address in `index.html` and through `public/sitemap.xml`. Keep `public/googlebda94f43431e3cb3.html`: it proves ownership to Google Search Console, and removing it ends that access.
+
 ## Run it
 
 Requires Node.js 24 or later. At the repository root:
