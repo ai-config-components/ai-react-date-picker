@@ -20,7 +20,7 @@
     "check:package": "npm run check:package -w packages/ai-react-date-picker"
   },
   "devDependencies": {
-    "eslint-plugin-testing-library": "7.16.3",
+    "eslint-plugin-testing-library": "7.16.4",
     "oxlint": "1.98.0"
   }
 }
